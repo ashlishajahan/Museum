@@ -1,0 +1,952 @@
+<!-- ==================== index.html ==================== -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heritage Museum — Preserving Time, Celebrating Culture</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<style>
+:root {
+  --primary-dark: #1b4332;
+  --primary: #2d6a4f;
+  --primary-light: #52b788;
+  --primary-lighter: #b7e4c7;
+  --accent: #d4a373;
+  --accent-dark: #b08968;
+  --bg: #f5f8f6;
+  --text-dark: #14241c;
+  --text-muted: #5e6b65;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text-dark);
+  margin: 0;
+  overflow-x: hidden;
+}
+h1,h2,h3,h4,h5,.serif { font-family: 'Playfair Display', serif; }
+
+/* ============ NAVBAR ============ */
+.navbar-custom {
+  background: rgba(255,255,255,0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255,255,255,0.5);
+  padding: 14px 0;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  transition: all .3s;
+}
+.brand {
+  display: flex; align-items: center; gap: 12px;
+  text-decoration: none;
+}
+.brand .crest {
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 20px;
+  box-shadow: 0 6px 16px rgba(27,67,50,0.3);
+}
+.brand-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--primary-dark);
+  line-height: 1;
+}
+.brand-sub {
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.nav-link-custom {
+  color: var(--text-dark) !important;
+  font-weight: 500;
+  margin: 0 6px;
+  position: relative;
+  transition: color .2s;
+}
+.nav-link-custom:hover { color: var(--primary) !important; }
+.nav-link-custom::after {
+  content: '';
+  position: absolute;
+  bottom: -4px; left: 50%;
+  width: 0; height: 2px;
+  background: var(--primary-light);
+  transition: all .25s;
+  transform: translateX(-50%);
+}
+.nav-link-custom:hover::after { width: 80%; }
+
+/* ============ HERO ============ */
+.hero {
+  position: relative;
+  min-height: 92vh;
+  display: flex; align-items: center;
+  background: 
+    linear-gradient(135deg, rgba(27,67,50,0.92) 0%, rgba(45,106,79,0.88) 50%, rgba(64,145,108,0.85) 100%),
+    url('https://images.unsplash.com/photo-1565060169187-5284f989d83d?auto=format&fit=crop&w=1920&q=80') center/cover;
+  color: white;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image: 
+    radial-gradient(circle at 20% 30%, rgba(212,163,115,0.25) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(82,183,136,0.2) 0%, transparent 50%);
+  pointer-events: none;
+}
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 800px;
+  padding: 40px;
+}
+.hero-tag {
+  display: inline-flex;
+  align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.25);
+  padding: 8px 18px;
+  border-radius: 50px;
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  backdrop-filter: blur(10px);
+}
+.hero-tag .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 2s infinite;
+}
+.hero h1 {
+  font-size: clamp(40px, 6vw, 80px);
+  font-weight: 800;
+  line-height: 1.05;
+  margin-bottom: 24px;
+  letter-spacing: -1px;
+}
+.hero h1 .accent {
+  color: var(--accent);
+  font-style: italic;
+  font-weight: 500;
+}
+.hero p {
+  font-size: 18px;
+  opacity: 0.9;
+  margin-bottom: 32px;
+  line-height: 1.7;
+  max-width: 600px;
+}
+.hero-search {
+  background: rgba(255,255,255,0.95);
+  border-radius: 16px;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  max-width: 580px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+}
+.hero-search input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 14px 18px;
+  font-size: 15px;
+  outline: none;
+  color: var(--text-dark);
+}
+.hero-search button {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border: none;
+  color: white;
+  padding: 12px 26px;
+  border-radius: 12px;
+  font-weight: 600;
+  transition: all .25s;
+}
+.hero-search button:hover { transform: scale(1.03); }
+.hero-stats {
+  display: flex; gap: 40px;
+  margin-top: 48px;
+  flex-wrap: wrap;
+}
+.hero-stat .num {
+  font-family: 'Playfair Display', serif;
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+}
+.hero-stat .lbl {
+  font-size: 13px;
+  opacity: 0.85;
+  letter-spacing: 0.5px;
+  margin-top: 4px;
+}
+.scroll-indicator {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  opacity: 0.7;
+  animation: bounce 2s infinite;
+  font-size: 22px;
+}
+
+@keyframes pulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(212,163,115,0.7); }
+  50% { box-shadow: 0 0 0 10px rgba(212,163,115,0); }
+}
+@keyframes bounce {
+  0%,100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(8px); }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ============ SECTIONS ============ */
+section { padding: 80px 0; }
+.section-title {
+  text-align: center;
+  margin-bottom: 56px;
+}
+.section-title .eyebrow {
+  color: var(--primary);
+  font-size: 13px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 12px;
+  display: inline-block;
+}
+.section-title h2 {
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 700;
+  color: var(--primary-dark);
+  margin-bottom: 16px;
+}
+.section-title p {
+  color: var(--text-muted);
+  max-width: 600px;
+  margin: 0 auto;
+  font-size: 16px;
+}
+
+/* ============ CATEGORY CARDS ============ */
+.cat-card {
+  background: white;
+  border-radius: 18px;
+  padding: 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .3s;
+  border: 1px solid rgba(45,106,79,0.08);
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+}
+.cat-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  opacity: 0;
+  transition: opacity .3s;
+  z-index: 0;
+}
+.cat-card:hover::before { opacity: 1; }
+.cat-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(27,67,50,0.2); }
+.cat-card > * { position: relative; z-index: 1; transition: color .3s; }
+.cat-card .cat-icon {
+  width: 60px; height: 60px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(45,106,79,0.1), rgba(82,183,136,0.15));
+  color: var(--primary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  margin: 0 auto 14px;
+  transition: all .3s;
+}
+.cat-card:hover .cat-icon {
+  background: rgba(255,255,255,0.2);
+  color: white;
+}
+.cat-card h5 {
+  color: var(--primary-dark);
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.cat-card:hover h5 { color: white; }
+.cat-card .count {
+  font-size: 12px;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+}
+.cat-card:hover .count { color: rgba(255,255,255,0.85); }
+
+/* ============ FILTER PILLS ============ */
+.filter-pill {
+  background: white;
+  border: 1px solid rgba(45,106,79,0.15);
+  color: var(--text-dark);
+  padding: 8px 20px;
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .25s;
+  margin: 4px;
+}
+.filter-pill:hover { border-color: var(--primary); color: var(--primary); }
+.filter-pill.active {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(45,106,79,0.25);
+}
+
+/* ============ ITEM CARDS ============ */
+.item-card {
+  background: white;
+  border-radius: 18px;
+  overflow: hidden;
+  transition: all .35s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(45,106,79,0.06);
+  height: 100%;
+  display: flex; flex-direction: column;
+  position: relative;
+}
+.item-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 24px 50px rgba(27,67,50,0.18);
+}
+.item-img-wrap {
+  position: relative;
+  height: 240px;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--primary-lighter), #d8e9e0);
+}
+.item-img-wrap img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform .6s;
+}
+.item-card:hover .item-img-wrap img { transform: scale(1.08); }
+.item-img-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(27,67,50,0.6) 0%, transparent 50%);
+  opacity: 0;
+  transition: opacity .35s;
+}
+.item-card:hover .item-img-wrap::after { opacity: 1; }
+.item-cat-badge {
+  position: absolute;
+  top: 14px; left: 14px;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(8px);
+  color: var(--primary-dark);
+  padding: 5px 12px;
+  border-radius: 50px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  z-index: 2;
+}
+.item-year-badge {
+  position: absolute;
+  top: 14px; right: 14px;
+  background: rgba(27,67,50,0.85);
+  backdrop-filter: blur(8px);
+  color: white;
+  padding: 5px 12px;
+  border-radius: 50px;
+  font-size: 11px;
+  font-weight: 600;
+  z-index: 2;
+}
+.item-body {
+  padding: 20px;
+  flex: 1;
+  display: flex; flex-direction: column;
+}
+.item-body h5 {
+  font-family: 'Playfair Display', serif;
+  color: var(--primary-dark);
+  font-weight: 700;
+  margin-bottom: 8px;
+  font-size: 19px;
+  line-height: 1.3;
+}
+.item-desc {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 16px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1;
+}
+.item-meta {
+  display: flex; gap: 14px;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.item-meta span i { color: var(--primary-light); margin-right: 4px; }
+.btn-view {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center; gap: 6px;
+  transition: all .25s;
+  width: 100%;
+  justify-content: center;
+}
+.btn-view:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(45,106,79,0.3);
+  color: white;
+}
+
+/* ============ EMPTY ============ */
+.empty-state {
+  text-align: center;
+  padding: 80px 20px;
+  color: var(--text-muted);
+}
+.empty-state i { font-size: 72px; opacity: 0.3; margin-bottom: 16px; color: var(--primary); }
+.empty-state h4 { color: var(--primary-dark); }
+
+/* ============ LOADER ============ */
+.loader {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 80px 20px;
+}
+.loader .spinner {
+  width: 56px; height: 56px;
+  border: 4px solid rgba(45,106,79,0.12);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 18px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ============ FOOTER ============ */
+footer {
+  background: linear-gradient(135deg, var(--primary-dark) 0%, #14352a 100%);
+  color: white;
+  padding: 60px 0 24px;
+  position: relative;
+  overflow: hidden;
+}
+footer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 30% 50%, rgba(82,183,136,0.08) 0%, transparent 50%);
+}
+footer .container { position: relative; z-index: 1; }
+footer h5 {
+  font-family: 'Playfair Display', serif;
+  margin-bottom: 20px;
+  color: white;
+}
+footer a {
+  color: rgba(255,255,255,0.7);
+  text-decoration: none;
+  display: block;
+  margin-bottom: 10px;
+  transition: color .2s;
+  font-size: 14px;
+}
+footer a:hover { color: var(--accent); }
+footer .social {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.1);
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-right: 8px;
+  color: white;
+  transition: all .25s;
+}
+footer .social:hover { background: var(--accent); transform: translateY(-2px); }
+footer hr { border-color: rgba(255,255,255,0.1); }
+
+/* ============ TOAST ============ */
+.toast-stack {
+  position: fixed;
+  top: 20px; right: 20px;
+  z-index: 9999;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.toast-item {
+  background: white;
+  padding: 14px 18px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+  border-left: 4px solid var(--primary-light);
+  display: flex; align-items: center; gap: 10px;
+  min-width: 280px;
+  animation: slideIn .3s ease;
+  font-size: 14px;
+}
+.toast-item.success { border-left-color: var(--primary-light); }
+.toast-item.error { border-left-color: #c1423b; }
+@keyframes slideIn { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+/* ============ FADE IN OBSERVER ============ */
+.reveal { opacity: 0; transform: translateY(30px); transition: all .7s cubic-bezier(0.4,0,0.2,1); }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 768px) {
+  .hero { min-height: auto; padding: 100px 0 60px; }
+  .hero-content { padding: 20px; }
+  .hero-stats { gap: 24px; }
+  .hero-search { flex-direction: column; gap: 8px; }
+  .hero-search button { width: 100%; }
+  section { padding: 56px 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<!-- ============ NAVBAR ============ -->
+<nav class="navbar navbar-expand-lg navbar-custom">
+  <div class="container">
+    <a class="brand" href="#">
+      <div class="crest"><i class="bi bi-bank"></i></div>
+      <div>
+        <div class="brand-name">Heritage</div>
+        <div class="brand-sub">Museum • Est. 1857</div>
+      </div>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto align-items-lg-center">
+        <li class="nav-item"><a class="nav-link nav-link-custom" href="#home">Home</a></li>
+        <li class="nav-item"><a class="nav-link nav-link-custom" href="#categories">Collections</a></li>
+        <li class="nav-item"><a class="nav-link nav-link-custom" href="#gallery">Gallery</a></li>
+        <li class="nav-item"><a class="nav-link nav-link-custom" href="#about">About</a></li>
+        <li class="nav-item ms-lg-3">
+          <a href="admin.html" class="btn btn-sm" style="background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; padding: 8px 18px; border-radius: 10px; font-weight: 600;">
+            <i class="bi bi-shield-lock me-1"></i>Admin
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="home" style="padding:0;">
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-tag">
+        <span class="dot"></span>
+        <span>Now Open • Free Entry Sundays</span>
+      </div>
+      <h1>Where Every <span class="accent">Artifact</span><br>Tells a Story</h1>
+      <p>Step into a timeless journey through civilizations. Discover rare artifacts, ancient manuscripts, and cultural treasures preserved across centuries of human heritage.</p>
+      <div class="hero-search">
+        <input type="text" id="heroSearch" placeholder="Search artifacts, periods, materials...">
+        <button onclick="performSearch()"><i class="bi bi-search me-1"></i>Explore</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="num" id="heroTotal">0</div>
+          <div class="lbl">ARTIFACTS</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num" id="heroCats">0</div>
+          <div class="lbl">CATEGORIES</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num">12</div>
+          <div class="lbl">CENTURIES</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num">∞</div>
+          <div class="lbl">STORIES</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <a href="#categories" class="scroll-indicator"><i class="bi bi-chevron-double-down"></i></a>
+</section>
+
+<!-- ============ CATEGORIES ============ -->
+<section id="categories">
+  <div class="container">
+    <div class="section-title reveal">
+      <div class="eyebrow">Explore By Theme</div>
+      <h2>Curated Collections</h2>
+      <p>Browse our carefully categorized artifacts spanning centuries of cultural heritage, from ancient sculptures to medieval manuscripts.</p>
+    </div>
+    <div class="row g-3" id="categoryGrid">
+      <div class="loader col-12">
+        <div class="spinner"></div>
+        <p style="color:var(--text-muted);">Loading collections...</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GALLERY ============ -->
+<section id="gallery" style="background: linear-gradient(180deg, #f0f5f2 0%, #e6efe9 100%);">
+  <div class="container">
+    <div class="section-title reveal">
+      <div class="eyebrow">The Collection</div>
+      <h2>Featured Artifacts</h2>
+      <p>Each piece in our collection has been preserved and documented to share its story with generations to come.</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="d-flex flex-wrap justify-content-center mb-4 reveal" id="filterPills">
+      <div class="filter-pill active" data-cat="">All Artifacts</div>
+    </div>
+
+    <!-- Items Grid -->
+    <div class="row g-4" id="itemsGrid">
+      <div class="loader col-12">
+        <div class="spinner"></div>
+        <p style="color:var(--text-muted);">Loading artifacts...</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section id="about">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6 reveal">
+        <div class="eyebrow" style="color: var(--primary); font-size: 13px; letter-spacing: 3px; text-transform: uppercase; font-weight: 600; margin-bottom: 12px;">Our Mission</div>
+        <h2 style="font-size: 42px; color: var(--primary-dark); margin-bottom: 24px; font-weight: 700;">Preserving the Past,<br>Inspiring the Future</h2>
+        <p style="color: var(--text-muted); font-size: 16px; line-height: 1.8; margin-bottom: 24px;">
+          For over 165 years, Heritage Museum has been a guardian of cultural treasures. Our collection spans ancient civilizations, medieval kingdoms, and modern artistic movements—each artifact a chapter in the story of humanity.
+        </p>
+        <p style="color: var(--text-muted); font-size: 16px; line-height: 1.8; margin-bottom: 28px;">
+          Through careful preservation, scholarly research, and engaging exhibitions, we bring history to life for visitors from around the world.
+        </p>
+        <div class="row g-3">
+          <div class="col-4">
+            <div style="background: white; padding: 20px; border-radius: 14px; text-align: center; border: 1px solid rgba(45,106,79,0.08);">
+              <div style="font-family: 'Playfair Display'; font-size: 28px; color: var(--primary); font-weight: 700;">165+</div>
+              <small style="color: var(--text-muted);">Years</small>
+            </div>
+          </div>
+          <div class="col-4">
+            <div style="background: white; padding: 20px; border-radius: 14px; text-align: center; border: 1px solid rgba(45,106,79,0.08);">
+              <div style="font-family: 'Playfair Display'; font-size: 28px; color: var(--primary); font-weight: 700;">50K</div>
+              <small style="color: var(--text-muted);">Artifacts</small>
+            </div>
+          </div>
+          <div class="col-4">
+            <div style="background: white; padding: 20px; border-radius: 14px; text-align: center; border: 1px solid rgba(45,106,79,0.08);">
+              <div style="font-family: 'Playfair Display'; font-size: 28px; color: var(--primary); font-weight: 700;">2M+</div>
+              <small style="color: var(--text-muted);">Visitors</small>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 reveal">
+        <div style="position: relative; border-radius: 24px; overflow: hidden; box-shadow: 0 30px 60px rgba(27,67,50,0.2);">
+          <img src="https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=900&q=80" style="width:100%; height: 480px; object-fit: cover;" alt="Museum Interior">
+          <div style="position: absolute; bottom: 20px; left: 20px; right: 20px; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); padding: 18px 22px; border-radius: 14px;">
+            <div style="font-family: 'Playfair Display'; font-size: 18px; color: var(--primary-dark); font-weight: 700;">Grand Hall Exhibition</div>
+            <small style="color: var(--text-muted);">Open Daily • 10 AM – 6 PM</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="brand mb-3">
+          <div class="crest"><i class="bi bi-bank"></i></div>
+          <div>
+            <div class="brand-name" style="color:white;">Heritage</div>
+            <div class="brand-sub" style="color: rgba(255,255,255,0.6);">Museum • Est. 1857</div>
+          </div>
+        </div>
+        <p style="color: rgba(255,255,255,0.7); font-size: 14px; line-height: 1.7;">
+          A guardian of cultural heritage, preserving stories of civilizations for generations to come.
+        </p>
+        <div class="mt-3">
+          <a href="#" class="social"><i class="bi bi-facebook"></i></a>
+          <a href="#" class="social"><i class="bi bi-instagram"></i></a>
+          <a href="#" class="social"><i class="bi bi-twitter-x"></i></a>
+          <a href="#" class="social"><i class="bi bi-youtube"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-2 col-md-6">
+        <h5>Explore</h5>
+        <a href="#categories">Collections</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#about">About Us</a>
+        <a href="admin.html">Admin Portal</a>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <h5>Visit</h5>
+        <a href="#">Plan Your Visit</a>
+        <a href="#">Opening Hours</a>
+        <a href="#">Tickets</a>
+        <a href="#">Group Tours</a>
+      </div>
+      <div class="col-lg-3">
+        <h5>Contact</h5>
+        <p style="color: rgba(255,255,255,0.7); font-size: 14px; margin-bottom: 6px;"><i class="bi bi-geo-alt me-2"></i>123 Heritage Lane, Chennai</p>
+        <p style="color: rgba(255,255,255,0.7); font-size: 14px; margin-bottom: 6px;"><i class="bi bi-telephone me-2"></i>+91 98765 43210</p>
+        <p style="color: rgba(255,255,255,0.7); font-size: 14px; margin-bottom: 6px;"><i class="bi bi-envelope me-2"></i>hello@heritagemuseum.in</p>
+      </div>
+    </div>
+    <hr class="my-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center" style="color: rgba(255,255,255,0.5); font-size: 13px;">
+      <div>© 2024 Heritage Museum. All rights reserved.</div>
+      <div>Crafted with care for cultural preservation</div>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDBJ82fiieAeWcsQrlrh3maP84grOEhxds",
+  authDomain: "webproject-3fcf7.firebaseapp.com",
+  databaseURL: "https://webproject-3fcf7-default-rtdb.firebaseio.com",
+  projectId: "webproject-3fcf7",
+  messagingSenderId: "74418379136",
+  appId: "1:74418379136:web:3c116a6422dcb6f5e94965"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+let allItems = [];
+let activeCategory = '';
+
+/* TOAST */
+function showToast(msg, type='info') {
+  const stack = document.getElementById('toastStack');
+  const t = document.createElement('div');
+  t.className = `toast-item ${type}`;
+  const icon = type==='success'?'bi-check-circle-fill':type==='error'?'bi-x-circle-fill':'bi-info-circle-fill';
+  const color = type==='success'?'var(--primary)':type==='error'?'#c1423b':'var(--accent)';
+  t.innerHTML = `<i class="bi ${icon}" style="color:${color}; font-size:18px;"></i><span>${msg}</span>`;
+  stack.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateX(120%)'; setTimeout(()=>t.remove(),300); }, 3000);
+}
+
+/* CATEGORY ICONS */
+const catIcons = {
+  'Sculpture': 'bi-statue',
+  'Painting': 'bi-easel',
+  'Manuscript': 'bi-journal-text',
+  'Pottery': 'bi-cup-hot',
+  'Jewelry': 'bi-gem',
+  'Weapon': 'bi-shield',
+  'Textile': 'bi-bandaid',
+  'Coin': 'bi-coin',
+  'Tool': 'bi-wrench',
+  'Religious Artifact': 'bi-bank2'
+};
+const defaultIcon = 'bi-collection';
+
+/* LOAD */
+db.ref('museum_items').on('value', (snap) => {
+  const data = snap.val() || {};
+  allItems = Object.entries(data).map(([id,v])=>({id,...v}));
+  allItems.sort((a,b)=>(b.created_date||0)-(a.created_date||0));
+  renderHeroStats();
+  renderCategories();
+  renderFilters();
+  renderItems();
+}, (err) => {
+  document.getElementById('itemsGrid').innerHTML = `<div class="col-12"><div class="empty-state"><i class="bi bi-exclamation-triangle"></i><h4>Connection Error</h4><p>Unable to load artifacts. Please try again later.</p></div></div>`;
+});
+
+function renderHeroStats() {
+  document.getElementById('heroTotal').textContent = allItems.length;
+  const cats = new Set(allItems.map(i=>(i.category||'').trim()).filter(Boolean));
+  document.getElementById('heroCats').textContent = cats.size;
+}
+
+function renderCategories() {
+  const grid = document.getElementById('categoryGrid');
+  const catMap = {};
+  allItems.forEach(i => {
+    const c = (i.category||'Uncategorized').trim();
+    catMap[c] = (catMap[c]||0)+1;
+  });
+  const cats = Object.entries(catMap).sort((a,b)=>b[1]-a[1]);
+  if (!cats.length) {
+    grid.innerHTML = `<div class="col-12"><div class="empty-state"><i class="bi bi-inbox"></i><h4>No collections yet</h4><p>Artifacts will appear here once added by the curator.</p></div></div>`;
+    return;
+  }
+  grid.innerHTML = cats.map(([cat, count], idx) => `
+    <div class="col-lg-3 col-md-4 col-6 reveal" style="transition-delay:${idx*0.05}s;">
+      <div class="cat-card" onclick="filterByCategory('${cat.replace(/'/g,"\\'")}')">
+        <div class="cat-icon"><i class="bi ${catIcons[cat]||defaultIcon}"></i></div>
+        <h5>${escapeHtml(cat)}</h5>
+        <div class="count">${count} artifact${count!==1?'s':''}</div>
+      </div>
+    </div>
+  `).join('');
+  observeReveal();
+}
+
+function renderFilters() {
+  const wrap = document.getElementById('filterPills');
+  const cats = [...new Set(allItems.map(i=>(i.category||'Uncategorized').trim()))].sort();
+  wrap.innerHTML = `<div class="filter-pill active" data-cat="">All Artifacts</div>` +
+    cats.map(c => `<div class="filter-pill" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</div>`).join('');
+  wrap.querySelectorAll('.filter-pill').forEach(p => {
+    p.addEventListener('click', () => {
+      wrap.querySelectorAll('.filter-pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      activeCategory = p.dataset.cat;
+      renderItems();
+    });
+  });
+}
+
+function renderItems() {
+  const grid = document.getElementById('itemsGrid');
+  const search = (document.getElementById('heroSearch')?.value || '').toLowerCase().trim();
+  let filtered = allItems.filter(item => {
+    const matchCat = !activeCategory || (item.category||'Uncategorized').trim() === activeCategory;
+    const matchSearch = !search || [item.name, item.category, item.origin, item.material, item.year, item.english_description]
+      .filter(Boolean).some(v => v.toLowerCase().includes(search));
+    return matchCat && matchSearch;
+  });
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="col-12"><div class="empty-state"><i class="bi bi-search"></i><h4>No artifacts found</h4><p>Try a different search or category.</p></div></div>`;
+    return;
+  }
+  grid.innerHTML = filtered.map((item, idx) => `
+    <div class="col-lg-3 col-md-6 reveal" style="transition-delay:${(idx%4)*0.08}s;">
+      <div class="item-card">
+        <div class="item-img-wrap">
+          ${item.image ? `<img src="${item.image}" alt="${escapeHtml(item.name||'')}">` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--primary-lighter),#d8e9e0);"><i class="bi bi-image" style="font-size:50px;color:var(--primary);opacity:0.4;"></i></div>`}
+          <div class="item-cat-badge">${escapeHtml(item.category||'Artifact')}</div>
+          ${item.year ? `<div class="item-year-badge">${escapeHtml(item.year)}</div>` : ''}
+        </div>
+        <div class="item-body">
+          <h5>${escapeHtml(item.name||'Untitled Artifact')}</h5>
+          <div class="item-desc">${escapeHtml(item.english_description||'No description available.')}</div>
+          <div class="item-meta">
+            ${item.origin ? `<span><i class="bi bi-geo-alt"></i>${escapeHtml(item.origin)}</span>` : ''}
+            ${item.material ? `<span><i class="bi bi-gem"></i>${escapeHtml(item.material)}</span>` : ''}
+          </div>
+          <a href="item.html?id=${item.id}" class="btn-view">
+            View Details <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  observeReveal();
+}
+
+function filterByCategory(cat) {
+  activeCategory = cat;
+  document.getElementById('filterPills').querySelectorAll('.filter-pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.cat === cat);
+  });
+  renderItems();
+  document.getElementById('gallery').scrollIntoView({ behavior: 'smooth' });
+}
+
+function performSearch() {
+  renderItems();
+  document.getElementById('gallery').scrollIntoView({ behavior: 'smooth' });
+}
+
+document.getElementById('heroSearch').addEventListener('input', () => {
+  if (document.getElementById('gallery').getBoundingClientRect().top < window.innerHeight) {
+    renderItems();
+  }
+});
+document.getElementById('heroSearch').addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') performSearch();
+});
+
+function escapeHtml(s) {
+  return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* REVEAL OBSERVER */
+function observeReveal() {
+  const els = document.querySelectorAll('.reveal:not(.visible)');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  els.forEach(el => obs.observe(el));
+}
+observeReveal();
+
+/* SMOOTH SCROLL */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', (e) => {
+    const href = a.getAttribute('href');
+    if (href.length > 1) {
+      const target = document.querySelector(href);
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  });
+});
+</script>
+</body>
+</html>

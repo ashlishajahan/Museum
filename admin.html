@@ -1,0 +1,1032 @@
+<!-- ==================== admin.html ==================== -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — Heritage Museum</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<script src="https://widget.cloudinary.com/v2.0/global/all.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root {
+  --primary-dark: #1b4332;
+  --primary: #2d6a4f;
+  --primary-light: #52b788;
+  --primary-lighter: #b7e4c7;
+  --accent: #d4a373;
+  --accent-dark: #b08968;
+  --bg: #eef3f0;
+  --card-glass: rgba(255, 255, 255, 0.72);
+  --border-glass: rgba(255, 255, 255, 0.55);
+  --text-dark: #14241c;
+  --text-muted: #5e6b65;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background: 
+    radial-gradient(circle at 10% 10%, rgba(82, 183, 136, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 90% 80%, rgba(212, 163, 115, 0.15) 0%, transparent 45%),
+    linear-gradient(135deg, #eef3f0 0%, #dde9e3 100%);
+  min-height: 100vh;
+  color: var(--text-dark);
+  margin: 0;
+}
+
+h1, h2, h3, h4, .serif { font-family: 'Playfair Display', serif; }
+
+/* ===== LOGIN ===== */
+.login-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: 
+    radial-gradient(circle at 20% 20%, rgba(82, 183, 136, 0.35) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(27, 67, 50, 0.45) 0%, transparent 50%),
+    linear-gradient(135deg, #1b4332 0%, #2d6a4f 60%, #40916c 100%);
+  overflow: hidden;
+  padding: 20px;
+}
+.login-wrapper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: 
+    radial-gradient(circle at 25% 30%, rgba(255,255,255,0.08) 1px, transparent 1px),
+    radial-gradient(circle at 75% 60%, rgba(255,255,255,0.06) 1px, transparent 1px);
+  background-size: 50px 50px, 80px 80px;
+  pointer-events: none;
+}
+.login-card {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 24px;
+  padding: 48px 40px;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+  position: relative;
+  z-index: 2;
+}
+.login-card .crest {
+  width: 72px; height: 72px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #d4a373, #b08968);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+  color: white;
+  box-shadow: 0 10px 25px rgba(212, 163, 115, 0.4);
+}
+.login-card h2 {
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 4px;
+}
+.login-card .sub {
+  color: rgba(255,255,255,0.7);
+  text-align: center;
+  margin-bottom: 28px;
+  font-size: 14px;
+}
+.login-card .form-control {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.25);
+  color: #fff;
+  padding: 14px 16px 14px 44px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+.login-card .form-control::placeholder { color: rgba(255,255,255,0.6); }
+.login-card .form-control:focus {
+  background: rgba(255,255,255,0.2);
+  border-color: rgba(212,163,115,0.8);
+  box-shadow: 0 0 0 4px rgba(212,163,115,0.2);
+  color: #fff;
+}
+.input-wrap { position: relative; }
+.input-wrap i {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(255,255,255,0.7);
+}
+.btn-login {
+  background: linear-gradient(135deg, #d4a373, #b08968);
+  border: none;
+  padding: 14px;
+  border-radius: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: white;
+  width: 100%;
+  transition: all .3s;
+}
+.btn-login:hover { transform: translateY(-2px); box-shadow: 0 12px 25px rgba(212,163,115,0.4); color: white; }
+.hint {
+  text-align: center;
+  margin-top: 18px;
+  font-size: 12px;
+  color: rgba(255,255,255,0.5);
+}
+.hint code { background: rgba(0,0,0,0.2); padding: 2px 6px; border-radius: 4px; color: #ffd9b3; }
+
+/* ===== DASHBOARD ===== */
+.dashboard { display: none; }
+.dashboard.active { display: block; animation: fadeIn .5s; }
+
+.topbar {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255,255,255,0.5);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topbar .brand {
+  display: flex; align-items: center; gap: 12px;
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--primary-dark);
+}
+.topbar .crest-mini {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 18px;
+  box-shadow: 0 4px 12px rgba(45,106,79,0.3);
+}
+
+.stat-card {
+  background: var(--card-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  border-radius: 20px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: transform .3s, box-shadow .3s;
+}
+.stat-card:hover { transform: translateY(-4px); box-shadow: 0 15px 40px rgba(27,67,50,0.12); }
+.stat-card .icon-circle {
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+.stat-card .num {
+  font-family: 'Playfair Display', serif;
+  font-size: 38px;
+  font-weight: 700;
+  color: var(--primary-dark);
+  line-height: 1;
+}
+.stat-card .label { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
+.stat-card .ribbon {
+  position: absolute; right: -20px; top: -20px;
+  width: 90px; height: 90px;
+  border-radius: 50%;
+  opacity: 0.12;
+}
+
+.panel {
+  background: var(--card-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  border-radius: 20px;
+  padding: 24px;
+}
+
+.table thead th {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-muted);
+  border-bottom: 2px solid rgba(45,106,79,0.15);
+  padding: 14px 12px;
+}
+.table tbody td {
+  padding: 14px 12px;
+  vertical-align: middle;
+  border-bottom: 1px solid rgba(45,106,79,0.08);
+  font-size: 14px;
+}
+.table tbody tr { transition: background .2s; }
+.table tbody tr:hover { background: rgba(82,183,136,0.08); }
+
+.thumb {
+  width: 48px; height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.cat-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  background: rgba(82,183,136,0.18);
+  color: var(--primary);
+}
+
+.btn-primary-green {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border: none;
+  color: white;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 12px;
+  transition: all .25s;
+}
+.btn-primary-green:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(45,106,79,0.3); color: white; }
+
+.btn-icon {
+  width: 34px; height: 34px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: rgba(45,106,79,0.08);
+  color: var(--primary);
+  transition: all .2s;
+  font-size: 14px;
+}
+.btn-icon:hover { background: var(--primary); color: white; }
+.btn-icon.danger:hover { background: #c1423b; }
+
+.form-control, .form-select {
+  border-radius: 10px;
+  border: 1px solid rgba(45,106,79,0.18);
+  padding: 10px 14px;
+  font-size: 14px;
+  background: rgba(255,255,255,0.7);
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3px rgba(82,183,136,0.15);
+  background: white;
+}
+.form-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 6px;
+}
+.form-label .req { color: #c1423b; }
+
+.upload-zone {
+  border: 2px dashed rgba(45,106,79,0.3);
+  border-radius: 14px;
+  padding: 28px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .25s;
+  background: rgba(82,183,136,0.05);
+}
+.upload-zone:hover { border-color: var(--primary); background: rgba(82,183,136,0.1); }
+.upload-zone.has-image { padding: 14px; border-style: solid; }
+.upload-preview { max-width: 100%; max-height: 180px; border-radius: 10px; }
+
+.modal-content {
+  border: none;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(20px);
+}
+.modal-header {
+  border-bottom: 1px solid rgba(45,106,79,0.1);
+  padding: 20px 24px;
+}
+.modal-header h5 { font-family: 'Playfair Display', serif; font-weight: 700; color: var(--primary-dark); }
+.modal-body { padding: 24px; }
+.modal-footer { border-top: 1px solid rgba(45,106,79,0.1); padding: 16px 24px; }
+
+.qr-display {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 20px;
+  background: white;
+  border-radius: 14px;
+  border: 1px solid rgba(45,106,79,0.1);
+}
+.qr-display img, .qr-display canvas { margin: 0 auto; }
+
+.toast-stack {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.toast-item {
+  background: white;
+  padding: 14px 18px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+  border-left: 4px solid var(--primary-light);
+  display: flex; align-items: center; gap: 10px;
+  min-width: 280px;
+  animation: slideIn .3s ease;
+  font-size: 14px;
+}
+.toast-item.success { border-left-color: var(--primary-light); }
+.toast-item.error { border-left-color: #c1423b; }
+.toast-item.info { border-left-color: var(--accent); }
+
+.loader-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255,255,255,0.7);
+  backdrop-filter: blur(8px);
+  z-index: 9998;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.loader-overlay.active { display: flex; }
+.spinner-museum {
+  width: 60px; height: 60px;
+  border: 4px solid rgba(45,106,79,0.15);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideIn { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+.fade-up { animation: fadeUp .5s ease forwards; }
+.search-input {
+  border-radius: 12px;
+  padding-left: 42px;
+  background: rgba(255,255,255,0.7);
+  border: 1px solid rgba(45,106,79,0.18);
+}
+.search-input:focus { background: white; border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(82,183,136,0.15); }
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+}
+.empty-state i { font-size: 56px; opacity: 0.4; margin-bottom: 12px; }
+
+.scroll-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: rgba(45,106,79,0.2); border-radius: 4px; }
+.scroll-thin::-webkit-scrollbar-track { background: transparent; }
+
+@media (max-width: 768px) {
+  .login-card { padding: 32px 24px; }
+  .stat-card .num { font-size: 28px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ TOAST STACK ============ -->
+<div class="toast-stack" id="toastStack"></div>
+
+<!-- ============ LOADER ============ -->
+<div class="loader-overlay" id="loader">
+  <div class="spinner-museum"></div>
+</div>
+
+<!-- ============ LOGIN VIEW ============ -->
+<div class="login-wrapper" id="loginView">
+  <div class="login-card">
+    <div class="crest"><i class="bi bi-bank"></i></div>
+    <h2>Heritage Museum</h2>
+    <p class="sub">Curator Administration Portal</p>
+    <form id="loginForm" autocomplete="off">
+      <div class="mb-3 input-wrap">
+        <i class="bi bi-person-lock"></i>
+        <input type="text" class="form-control" id="loginUser" placeholder="Username" required>
+      </div>
+      <div class="mb-4 input-wrap">
+        <i class="bi bi-shield-lock"></i>
+        <input type="password" class="form-control" id="loginPass" placeholder="Password" required>
+      </div>
+      <button type="submit" class="btn btn-login">
+        <i class="bi bi-box-arrow-in-right me-2"></i>Enter Dashboard
+      </button>
+    </form>
+    <div class="hint">
+      Demo credentials — <code>admin</code> / <code>admin@123</code>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DASHBOARD VIEW ============ -->
+<div class="dashboard" id="dashboardView">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="container-fluid py-3 px-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div class="brand">
+        <div class="crest-mini"><i class="bi bi-bank"></i></div>
+        <div>
+          <div>Heritage Museum</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: 'Plus Jakarta Sans'; font-weight: 500; letter-spacing: 1px;">CURATOR DASHBOARD</div>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <a href="index.html" class="btn btn-sm btn-outline-secondary" style="border-radius: 10px;">
+          <i class="bi bi-globe me-1"></i>View Site
+        </a>
+        <button class="btn btn-sm btn-outline-danger" style="border-radius: 10px;" onclick="logout()">
+          <i class="bi bi-box-arrow-right me-1"></i>Logout
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container-fluid py-4 px-4">
+
+    <!-- Stats -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="stat-card fade-up">
+          <div class="ribbon" style="background: var(--primary);"></div>
+          <div class="icon-circle" style="background: rgba(45,106,79,0.12); color: var(--primary);">
+            <i class="bi bi-collection"></i>
+          </div>
+          <div class="num" id="statTotal">0</div>
+          <div class="label">Total Artifacts</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card fade-up" style="animation-delay: .1s;">
+          <div class="ribbon" style="background: var(--accent);"></div>
+          <div class="icon-circle" style="background: rgba(212,163,115,0.18); color: var(--accent-dark);">
+            <i class="bi bi-grid-3x3-gap"></i>
+          </div>
+          <div class="num" id="statCategories">0</div>
+          <div class="label">Categories</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card fade-up" style="animation-delay: .2s;">
+          <div class="ribbon" style="background: var(--primary-light);"></div>
+          <div class="icon-circle" style="background: rgba(82,183,136,0.18); color: var(--primary-light);">
+            <i class="bi bi-clock-history"></i>
+          </div>
+          <div class="num" id="statLatest">0</div>
+          <div class="label">Added This Week</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="panel mb-4 fade-up" style="animation-delay: .25s;">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+          <h4 class="mb-0" style="color: var(--primary-dark);">Artifact Collection</h4>
+          <small style="color: var(--text-muted);">Manage all museum exhibits and their details</small>
+        </div>
+        <button class="btn btn-primary-green" onclick="openAddModal()">
+          <i class="bi bi-plus-lg me-1"></i>Add New Artifact
+        </button>
+      </div>
+      <div class="row g-2 mt-3">
+        <div class="col-md-6 position-relative">
+          <i class="bi bi-search position-absolute" style="left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+          <input type="text" class="form-control search-input" id="searchInput" placeholder="Search artifacts by name, origin, material...">
+        </div>
+        <div class="col-md-4">
+          <select class="form-select" id="categoryFilter">
+            <option value="">All Categories</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button class="btn btn-outline-secondary w-100" style="border-radius: 10px;" onclick="clearFilters()">
+            <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Items Table -->
+    <div class="panel fade-up" style="animation-delay: .3s;">
+      <div class="table-responsive scroll-thin">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>Artifact</th>
+              <th>Category</th>
+              <th>Year</th>
+              <th>Origin</th>
+              <th>Material</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="itemsTableBody">
+            <tr><td colspan="6"><div class="empty-state"><i class="bi bi-hourglass-split"></i><div>Loading artifacts...</div></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============ ADD/EDIT ITEM MODAL ============ -->
+<div class="modal fade" id="itemModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="itemModalTitle"><i class="bi bi-plus-circle me-2"></i>Add New Artifact</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="itemForm">
+          <input type="hidden" id="itemId">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Item Name <span class="req">*</span></label>
+              <input type="text" class="form-control" id="itemName" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Category <span class="req">*</span></label>
+              <input type="text" class="form-control" id="itemCategory" list="categoryList" required>
+              <datalist id="categoryList">
+                <option value="Sculpture">
+                <option value="Painting">
+                <option value="Manuscript">
+                <option value="Pottery">
+                <option value="Jewelry">
+                <option value="Weapon">
+                <option value="Textile">
+                <option value="Coin">
+                <option value="Tool">
+                <option value="Religious Artifact">
+              </datalist>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Artifact Image</label>
+              <div class="upload-zone" id="uploadZone" onclick="openCloudinaryWidget()">
+            <div id="uploadPlaceholder">
+              <i class="bi bi-cloud-arrow-up" style="font-size: 32px; color: var(--primary);"></i>
+              <div class="mt-2" style="color: var(--primary-dark); font-weight: 600;">Click to upload image</div>
+              <small style="color: var(--text-muted);">JPG, PNG, WEBP up to 10MB</small>
+            </div>
+            <div id="uploadPreviewWrap" style="display:none;">
+              <img id="uploadPreview" class="upload-preview" alt="preview">
+              <div class="mt-2">
+                <small style="color: var(--primary);"><i class="bi bi-check-circle"></i> Image uploaded successfully</small>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline-danger mt-2" onclick="event.stopPropagation(); clearImage();">
+                <i class="bi bi-trash"></i> Remove
+              </button>
+            </div>
+          </div>
+          <input type="hidden" id="itemImage">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Year / Period <span class="req">*</span></label>
+          <input type="text" class="form-control" id="itemYear" placeholder="e.g., 1850 BCE, Chola Period" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Material</label>
+          <input type="text" class="form-control" id="itemMaterial" placeholder="e.g., Bronze, Sandstone">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Origin</label>
+          <input type="text" class="form-control" id="itemOrigin" placeholder="e.g., Tamil Nadu, India">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Used For</label>
+          <input type="text" class="form-control" id="itemUsedFor" placeholder="e.g., Temple Ritual">
+        </div>
+        <div class="col-md-12">
+          <label class="form-label">English Description <span class="req">*</span></label>
+          <textarea class="form-control" id="itemEnglishDesc" rows="3" required></textarea>
+        </div>
+        <div class="col-md-12">
+          <label class="form-label">Tamil Description (தமிழ் விளக்கம்) <span class="req">*</span></label>
+          <textarea class="form-control" id="itemTamilDesc" rows="3" required style="font-family: 'Noto Sans Tamil', sans-serif;"></textarea>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 10px;">Cancel</button>
+    <button class="btn btn-primary-green" onclick="saveItem()">
+      <i class="bi bi-save me-1"></i><span id="saveBtnText">Save Artifact</span>
+    </button>
+  </div>
+</div>
+</div>
+
+<!-- ============ QR MODAL ============ -->
+<div class="modal fade" id="qrModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-qr-code me-2"></i>Artifact QR Code</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center">
+        <div class="qr-display" id="qrDisplay"></div>
+        <h5 class="mt-3 mb-0" id="qrItemName" style="color: var(--primary-dark);"></h5>
+        <small style="color: var(--text-muted);" id="qrItemCat"></small>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 10px;">Close</button>
+        <button class="btn btn-primary-green" onclick="downloadQR()">
+          <i class="bi bi-download me-1"></i>Download PNG
+        </button>
+      </div>
+    </div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+/* ==========================================================
+   FIREBASE INIT
+   ========================================================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyDBJ82fiieAeWcsQrlrh3maP84grOEhxds",
+  authDomain: "webproject-3fcf7.firebaseapp.com",
+  databaseURL: "https://webproject-3fcf7-default-rtdb.firebaseio.com",
+  projectId: "webproject-3fcf7",
+  messagingSenderId: "74418379136",
+  appId: "1:74418379136:web:3c116a6422dcb6f5e94965"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+/* ==========================================================
+   CLOUDINARY CONFIG (unsigned upload preset)
+   Replace 'museum_unsigned' with your actual unsigned preset name
+   created in Cloudinary Dashboard → Settings → Upload
+   ========================================================== */
+const CLOUD_NAME = 'dlhkayac';
+const UPLOAD_PRESET = 'museum_unsigned';
+
+/* ==========================================================
+   STATE
+   ========================================================== */
+let allItems = [];
+let editingId = null;
+let currentQRUrl = '';
+let currentQRName = '';
+const itemModal = new bootstrap.Modal(document.getElementById('itemModal'));
+const qrModal = new bootstrap.Modal(document.getElementById('qrModal'));
+
+/* ==========================================================
+   AUTH
+   ========================================================== */
+function checkAuth() {
+  if (localStorage.getItem('museum_admin') === 'authenticated') {
+    showDashboard();
+  }
+}
+document.getElementById('loginForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if (u === 'admin' && p === 'admin@123') {
+    localStorage.setItem('museum_admin', 'authenticated');
+    showToast('Welcome back, Curator!', 'success');
+    showDashboard();
+  } else {
+    showToast('Invalid credentials. Try again.', 'error');
+  }
+});
+function showDashboard() {
+  document.getElementById('loginView').style.display = 'none';
+  document.getElementById('dashboardView').classList.add('active');
+}
+function logout() {
+  localStorage.removeItem('museum_admin');
+  location.reload();
+}
+
+/* ==========================================================
+   TOAST
+   ========================================================== */
+function showToast(message, type = 'info') {
+  const stack = document.getElementById('toastStack');
+  const t = document.createElement('div');
+  t.className = `toast-item ${type}`;
+  const icon = type === 'success' ? 'bi-check-circle-fill' : type === 'error' ? 'bi-x-circle-fill' : 'bi-info-circle-fill';
+  const color = type === 'success' ? 'var(--primary)' : type === 'error' ? '#c1423b' : 'var(--accent)';
+  t.innerHTML = `<i class="bi ${icon}" style="color:${color}; font-size:18px;"></i><span>${message}</span>`;
+  stack.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(120%)'; setTimeout(() => t.remove(), 300); }, 3000);
+}
+
+/* ==========================================================
+   LOADER
+   ========================================================== */
+function showLoader(show) {
+  document.getElementById('loader').classList.toggle('active', show);
+}
+
+/* ==========================================================
+   LOAD ITEMS (realtime)
+   ========================================================== */
+db.ref('museum_items').on('value', (snapshot) => {
+  const data = snapshot.val() || {};
+  allItems = Object.entries(data).map(([id, v]) => ({ id, ...v }));
+  allItems.sort((a, b) => (b.created_date || 0) - (a.created_date || 0));
+  renderStats();
+  renderCategoryFilter();
+  renderTable();
+}, (err) => {
+  showToast('Firebase connection error', 'error');
+});
+
+function renderStats() {
+  document.getElementById('statTotal').textContent = allItems.length;
+  const cats = new Set(allItems.map(i => (i.category || 'Uncategorized').trim()).filter(Boolean));
+  document.getElementById('statCategories').textContent = cats.size;
+  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  document.getElementById('statLatest').textContent = allItems.filter(i => (i.created_date || 0) >= weekAgo).length;
+}
+
+function renderCategoryFilter() {
+  const sel = document.getElementById('categoryFilter');
+  const current = sel.value;
+  const cats = [...new Set(allItems.map(i => (i.category || 'Uncategorized').trim()).filter(Boolean))].sort();
+  sel.innerHTML = '<option value="">All Categories</option>' + cats.map(c => `<option value="${c}">${c}</option>`).join('');
+  sel.value = current;
+}
+
+function renderTable() {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  const cat = document.getElementById('categoryFilter').value;
+  let filtered = allItems.filter(item => {
+    const matchesCat = !cat || (item.category || '') === cat;
+    const matchesQ = !q || [item.name, item.origin, item.material, item.category, item.year, item.used_for, item.english_description]
+      .filter(Boolean).some(v => v.toLowerCase().includes(q));
+    return matchesCat && matchesQ;
+  });
+  const tbody = document.getElementById('itemsTableBody');
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="bi bi-inbox"></i><div>No artifacts found. Try adjusting filters or add a new artifact.</div></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map(item => `
+    <tr>
+      <td>
+        <div class="d-flex align-items-center gap-2">
+          ${item.image ? `<img src="${item.image}" class="thumb" alt="">` : `<div class="thumb d-flex align-items-center justify-content-center bg-light"><i class="bi bi-image text-muted"></i></div>`}
+          <div>
+            <div style="font-weight:600; color:var(--primary-dark);">${escapeHtml(item.name || 'Untitled')}</div>
+            <div style="font-size:11px; color:var(--text-muted);">${escapeHtml((item.english_description || '').substring(0, 50))}${(item.english_description||'').length>50?'...':''}</div>
+          </div>
+        </div>
+      </td>
+      <td><span class="cat-pill">${escapeHtml(item.category || '—')}</span></td>
+      <td>${escapeHtml(item.year || '—')}</td>
+      <td>${escapeHtml(item.origin || '—')}</td>
+      <td>${escapeHtml(item.material || '—')}</td>
+      <td class="text-end">
+        <a href="item.html?id=${item.id}" class="btn-icon" title="View"><i class="bi bi-eye"></i></a>
+        <button class="btn-icon" onclick="showQR('${item.id}')" title="QR Code"><i class="bi bi-qr-code"></i></a>
+        <button class="btn-icon" onclick="editItem('${item.id}')" title="Edit"><i class="bi bi-pencil"></i></button>
+        <button class="btn-icon danger" onclick="deleteItem('${item.id}')" title="Delete"><i class="bi bi-trash"></i></button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+document.getElementById('searchInput').addEventListener('input', renderTable);
+document.getElementById('categoryFilter').addEventListener('change', renderTable);
+function clearFilters() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('categoryFilter').value = '';
+  renderTable();
+}
+
+/* ==========================================================
+   CLOUDINARY UPLOAD
+   ========================================================== */
+function openCloudinaryWidget() {
+  if (window.cloudinary && window.cloudinary.createUploadWidget) {
+    const widget = cloudinary.createUploadWidget({
+      cloudName: CLOUD_NAME,
+      uploadPreset: UPLOAD_PRESET,
+      sources: ['local', 'url', 'camera', 'google_drive'],
+      multiple: false,
+      maxFiles: 1,
+      cropping: true,
+      croppingAspectRatio: 1,
+      showPoweredBy: false
+    }, (error, result) => {
+      if (error) {
+        showToast('Upload failed: ' + (error.message || 'Unknown error'), 'error');
+        return;
+      }
+      if (result && result.event === 'success') {
+        document.getElementById('itemImage').value = result.info.secure_url;
+        document.getElementById('uploadPreview').src = result.info.secure_url;
+        document.getElementById('uploadPlaceholder').style.display = 'none';
+        document.getElementById('uploadPreviewWrap').style.display = 'block';
+        document.getElementById('uploadZone').classList.add('has-image');
+        showToast('Image uploaded successfully', 'success');
+      }
+    });
+    widget.open();
+  } else {
+    showToast('Cloudinary widget not loaded. Check your connection.', 'error');
+  }
+}
+
+function clearImage() {
+  document.getElementById('itemImage').value = '';
+  document.getElementById('uploadPreview').src = '';
+  document.getElementById('uploadPlaceholder').style.display = 'block';
+  document.getElementById('uploadPreviewWrap').style.display = 'none';
+  document.getElementById('uploadZone').classList.remove('has-image');
+}
+
+/* ==========================================================
+   ADD / EDIT
+   ========================================================== */
+function openAddModal() {
+  editingId = null;
+  document.getElementById('itemForm').reset();
+  document.getElementById('itemId').value = '';
+  document.getElementById('itemModalTitle').innerHTML = '<i class="bi bi-plus-circle me-2"></i>Add New Artifact';
+  document.getElementById('saveBtnText').textContent = 'Save Artifact';
+  clearImage();
+  itemModal.show();
+}
+
+function editItem(id) {
+  const item = allItems.find(i => i.id === id);
+  if (!item) return;
+  editingId = id;
+  document.getElementById('itemId').value = id;
+  document.getElementById('itemName').value = item.name || '';
+  document.getElementById('itemCategory').value = item.category || '';
+  document.getElementById('itemYear').value = item.year || '';
+  document.getElementById('itemMaterial').value = item.material || '';
+  document.getElementById('itemOrigin').value = item.origin || '';
+  document.getElementById('itemUsedFor').value = item.used_for || '';
+  document.getElementById('itemEnglishDesc').value = item.english_description || '';
+  document.getElementById('itemTamilDesc').value = item.tamil_description || '';
+  document.getElementById('itemImage').value = item.image || '';
+  if (item.image) {
+    document.getElementById('uploadPreview').src = item.image;
+    document.getElementById('uploadPlaceholder').style.display = 'none';
+    document.getElementById('uploadPreviewWrap').style.display = 'block';
+    document.getElementById('uploadZone').classList.add('has-image');
+  } else {
+    clearImage();
+  }
+  document.getElementById('itemModalTitle').innerHTML = '<i class="bi bi-pencil-square me-2"></i>Edit Artifact';
+  document.getElementById('saveBtnText').textContent = 'Update Artifact';
+  itemModal.show();
+}
+
+function saveItem() {
+  const name = document.getElementById('itemName').value.trim();
+  const category = document.getElementById('itemCategory').value.trim();
+  const english_description = document.getElementById('itemEnglishDesc').value.trim();
+  const tamil_description = document.getElementById('itemTamilDesc').value.trim();
+  const year = document.getElementById('itemYear').value.trim();
+  if (!name || !category || !english_description || !tamil_description || !year) {
+    showToast('Please fill all required fields', 'error');
+    return;
+  }
+  const payload = {
+    name,
+    category,
+    english_description,
+    tamil_description,
+    year,
+    used_for: document.getElementById('itemUsedFor').value.trim(),
+    origin: document.getElementById('itemOrigin').value.trim(),
+    material: document.getElementById('itemMaterial').value.trim(),
+    image: document.getElementById('itemImage').value.trim(),
+    created_date: editingId ? (allItems.find(i => i.id === editingId)?.created_date || Date.now()) : Date.now()
+  };
+  showLoader(true);
+  if (editingId) {
+    db.ref('museum_items/' + editingId).update(payload).then(() => {
+      showLoader(false);
+      showToast('Artifact updated successfully', 'success');
+      itemModal.hide();
+      // Show QR after update
+      setTimeout(() => showQR(editingId), 400);
+    }).catch(err => {
+      showLoader(false);
+      showToast('Update failed: ' + err.message, 'error');
+    });
+  } else {
+    const newRef = db.ref('museum_items').push();
+    payload.id = newRef.key;
+    newRef.set(payload).then(() => {
+      showLoader(false);
+      showToast('Artifact added successfully', 'success');
+      itemModal.hide();
+      editingId = newRef.key;
+      setTimeout(() => showQR(newRef.key), 400);
+    }).catch(err => {
+      showLoader(false);
+      showToast('Save failed: ' + err.message, 'error');
+    });
+  }
+}
+
+function deleteItem(id) {
+  const item = allItems.find(i => i.id === id);
+  if (!item) return;
+  if (!confirm(`Delete "${item.name}"? This action cannot be undone.`)) return;
+  showLoader(true);
+  db.ref('museum_items/' + id).remove().then(() => {
+    showLoader(false);
+    showToast('Artifact deleted', 'success');
+  }).catch(err => {
+    showLoader(false);
+    showToast('Delete failed: ' + err.message, 'error');
+  });
+}
+
+/* ==========================================================
+   QR CODE
+   ========================================================== */
+function showQR(id) {
+  const item = allItems.find(i => i.id === id);
+  if (!item) return;
+  const baseUrl = window.location.href.replace('admin.html', '').replace(/\/$/, '');
+  const qrContent = `${baseUrl}/item.html?id=${id}`;
+  currentQRUrl = qrContent;
+  currentQRName = item.name;
+  const display = document.getElementById('qrDisplay');
+  display.innerHTML = '';
+  new QRCode(display, {
+    text: qrContent,
+    width: 220,
+    height: 220,
+    colorDark: '#1b4332',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.H
+  });
+  document.getElementById('qrItemName').textContent = item.name;
+  document.getElementById('qrItemCat').textContent = item.category + ' • ' + (item.year || '');
+  qrModal.show();
+}
+
+function downloadQR() {
+  const canvas = document.querySelector('#qrDisplay canvas');
+  const img = document.querySelector('#qrDisplay img');
+  let dataUrl;
+  if (canvas) {
+    dataUrl = canvas.toDataURL('image/png');
+  } else if (img) {
+    dataUrl = img.src;
+  } else {
+    showToast('QR not available', 'error');
+    return;
+  }
+  const link = document.createElement('a');
+  link.href = dataUrl;
+  link.download = `QR_${currentQRName.replace(/[^a-zA-Z0-9]/g, '_')}.png`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  showToast('QR downloaded', 'success');
+}
+
+/* INIT */
+checkAuth();
+</script>
+</body>
+</html>
